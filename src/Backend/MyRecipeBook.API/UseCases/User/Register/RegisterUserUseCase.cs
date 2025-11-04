@@ -1,24 +1,32 @@
-﻿using MyRecipeBook.Communication;
+﻿using MyRecipeBook.Communication.Requests;
+using MyRecipeBook.Communication.Responses;
+using MyRecipeBook.Exceptions.ExceptionsBase;
 
-namespace MyRecipeBook.API.UseCases.User.Register
+namespace MyRecipeBook.API.UseCases.User.Register;
+
+public class RegisterUserUseCase
 {
-    public class RegisterUserUseCase
+    public ResponseRegisterUserJson Execute(RequestRegisterUserJson request)
     {
-        public ResponseRegisterUserJson Execute(RequestRegisterUserJson request)
+        Validate(request);
+
+        return new ResponseRegisterUserJson
         {
-            var validator = new RegisterUserValidator();
-            var result = validator.Validate(request);
+            Name = request.Name,
+        };
+    }
 
-            if (result.IsValid == false)
-            {
-                var errorMessages = result.Errors.Select(e => e.ErrorMessage);
-                throw new ArgumentException();
-            }
+    private static void Validate(RequestRegisterUserJson request)
+    {
+        var validator = new RegisterUserValidator();
 
-            return new ResponseRegisterUserJson
-            {
-                Name = request.Name,
-            };
+        var result = validator.Validate(request);
+
+        if (!result.IsValid)
+        {
+            var errorMessages = result.Errors.Select(error => error.ErrorMessage).ToList();
+
+            throw new ErrorOnValidationException(errorMessages);
         }
     }
 }
