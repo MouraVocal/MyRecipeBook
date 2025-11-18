@@ -1,5 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using MyRecipeBook.API.UseCases.User.Register;
+using MyRecipeBook.Application.UseCases.User.Register;
 using MyRecipeBook.Communication.Requests;
 using MyRecipeBook.Communication.Responses;
 
@@ -11,9 +11,10 @@ namespace MyRecipeBook.API.Controllers
     {
         [HttpPost]
         [ProducesResponseType(typeof(ResponseRegisterUserJson), StatusCodes.Status201Created)]
-        public IActionResult Register(RequestRegisterUserJson request)
+        public IActionResult Register(
+            [FromBody] RequestRegisterUserJson request,
+            [FromServices] IRegisterUserUseCase useCase)
         {
-            var useCase = new RegisterUserUseCase();
             var result = useCase.Execute(request);
             return Created(string.Empty, result);
         }
